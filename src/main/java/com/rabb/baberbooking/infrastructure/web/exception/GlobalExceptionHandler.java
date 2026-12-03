@@ -2,13 +2,14 @@ package com.rabb.barberbooking.infrastructure.web.exception;
 
 import com.rabb.barberbooking.application.exception.BusinessConflictException;
 import com.rabb.barberbooking.application.exception.ResourceNotFoundException;
-
+import com.rabb.barberbooking.infrastructure.web.exception.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
@@ -37,6 +38,20 @@ public class GlobalExceptionHandler {
                 "Los datos enviados no son válidos",
                 request,
                 detalles
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> manejarTipoDeArgumentoInvalido(
+            MethodArgumentTypeMismatchException exception,
+            HttpServletRequest request
+    ) {
+        return construirRespuesta(
+                HttpStatus.BAD_REQUEST,
+                "Parámetro inválido",
+                "El parámetro '" + exception.getName() + "' tiene un formato inválido",
+                request,
+                List.of()
         );
     }
 
